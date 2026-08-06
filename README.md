@@ -116,6 +116,8 @@ verticalFov   = 2 × atan(sensorHeight ÷ (2 × focalLength))
 frameWidth    = 2 × distance × tan(horizontalFov ÷ 2)
 frameHeight   = 2 × distance × tan(verticalFov ÷ 2)
 occupancy     = subjectHeight ÷ frameHeight × 100
+faceHeight    = subjectHeight ÷ 7.5
+faceOccupancy = faceHeight ÷ frameHeight × 100
 ```
 
 同じ単位系にそろえると、撮影範囲は `distance × sensorDimension ÷ focalLength` と同値です。35mm判換算焦点距離は、フルサイズの対角長と選択センサーの対角長の比（クロップ係数）から求めます。
@@ -125,6 +127,7 @@ occupancy     = subjectHeight ÷ frameHeight × 100
 ```text
 minimumDistance = subjectHeight × focalLength ÷ sensorHeight
 maximumFocal    = distance × sensorHeight ÷ subjectHeight
+maximumFaceFocal = distance × sensorHeight ÷ faceHeight
 requiredFocal   = desiredOccupancy ÷ 100 × distance × sensorHeight ÷ subjectHeight
 ```
 
@@ -133,6 +136,7 @@ requiredFocal   = desiredOccupancy ÷ 100 × distance × sensorHeight ÷ subject
 - ピンホールモデルによる理論値で、レンズのフォーカスブリージングや歪曲収差は考慮しません。
 - カメラメーカーや機種による有効センサー寸法の差は、プリセットでは丸めています。
 - 被写体の姿勢、靴や髪、ステージとの高低差、カメラの俯角・仰角は考慮しません。
+- 顔アップの目安は顔高を身長の約1/7.5として算出しており、個人差や髪型、表情、構図は考慮しません。
 - 人物プレビューは身長比率を示す簡易図で、構図やポーズを厳密に再現するものではありません。
 - 市販焦点距離は代表的な単焦点／ズーム端の候補で、製品の販売状況を保証しません。
 

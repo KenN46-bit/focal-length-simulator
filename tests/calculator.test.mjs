@@ -5,6 +5,7 @@ import {
   calculateRequiredFocalLength,
   calculateMinimumDistance,
   formatDisplayNumber,
+  getFaceCompositionLabel,
   getPreviewFraming,
   parseUrlState
 } from '../script.js';
@@ -42,8 +43,17 @@ test('35mm判換算焦点距離を対角線基準で計算する', () => {
 test('被写体占有率を正しく計算し100%を超えても打ち切らない', () => {
   const result = calculatePhotography(fullFrameInput);
   assert.ok(Math.abs(result.occupancyPercent - 68.75) < 1e-12);
+  assert.ok(Math.abs(result.faceHeightM - 0.22) < 1e-12);
+  assert.ok(Math.abs(result.faceOccupancyPercent - 9.166666666666666) < 1e-12);
+  assert.ok(Math.abs(result.maximumFocalMmForFace - 2181.8181818181815) < 1e-10);
   const close = calculatePhotography({ ...fullFrameInput, distanceM: 5 });
   assert.ok(Math.abs(close.occupancyPercent - 275) < 1e-12);
+});
+
+test('顔アップの目安を顔の画面占有率から表示する', () => {
+  assert.equal(getFaceCompositionLabel(9.9), '顔はかなり小さめ');
+  assert.equal(getFaceCompositionLabel(35), '顔アップの目安');
+  assert.equal(getFaceCompositionLabel(100), '顔の一部が切れる可能性');
 });
 
 test('希望占有率から必要焦点距離を逆算する', () => {

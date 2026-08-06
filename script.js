@@ -28,6 +28,7 @@ export const DEFAULTS = Object.freeze({
 export const COMMERCIAL_FOCAL_LENGTHS = Object.freeze([24, 35, 50, 85, 100, 135, 200, 300, 400, 500, 600, 800]);
 const FULL_FRAME_DIAGONAL_MM = Math.hypot(36, 24);
 const RAD_TO_DEG = 180 / Math.PI;
+const FACE_HEIGHT_TO_BODY_HEIGHT_RATIO = 7.5;
 const PREVIEW_MAX_OCCUPANCY_PERCENT = 1200;
 const PREVIEW_PERSON_WIDTH_RATIO = 0.3;
 const PREVIEW_HEAD_CENTER_RATIO = 0.075;
@@ -64,10 +65,13 @@ export function calculatePhotography({ sensorWidthMm, sensorHeightMm, focalMm, d
   const frameHeightM = 2 * distanceM * Math.tan(verticalFovRad / 2);
   const subjectHeightM = subjectHeightCm / 100;
   const occupancyPercent = (subjectHeightM / frameHeightM) * 100;
+  const faceHeightM = subjectHeightM / FACE_HEIGHT_TO_BODY_HEIGHT_RATIO;
+  const faceOccupancyPercent = (faceHeightM / frameHeightM) * 100;
   const sensorDiagonalMm = Math.hypot(sensorWidthMm, sensorHeightMm);
   const equivalentFocalMm = focalMm * (FULL_FRAME_DIAGONAL_MM / sensorDiagonalMm);
   const minimumDistanceM = calculateMinimumDistance({ sensorHeightMm: frameSensorHeightMm, focalMm, subjectHeightCm });
   const maximumFocalMmForFullBody = (distanceM * frameSensorHeightMm) / subjectHeightM;
+  const maximumFocalMmForFace = (distanceM * frameSensorHeightMm) / faceHeightM;
 
   const result = {
     horizontalFovDeg: horizontalFovRad * RAD_TO_DEG,
@@ -75,9 +79,12 @@ export function calculatePhotography({ sensorWidthMm, sensorHeightMm, focalMm, d
     frameWidthM,
     frameHeightM,
     occupancyPercent,
+    faceHeightM,
+    faceOccupancyPercent,
     equivalentFocalMm,
     minimumDistanceM,
     maximumFocalMmForFullBody,
+    maximumFocalMmForFace,
     fullBodyFits: occupancyPercent <= 100,
     verticalMarginM: frameHeightM - subjectHeightM,
     frameSensorWidthMm,
@@ -128,6 +135,16 @@ export function getCompositionLabel(occupancyPercent) {
   if (occupancyPercent < 120) return 'ほぼ全身～一部が切れる可能性';
   if (occupancyPercent < 180) return '上半身中心';
   return '顔やバストアップ中心';
+}
+
+export function getFaceCompositionLabel(faceOccupancyPercent) {
+  if (!Number.isFinite(faceOccupancyPercent)) return '判定できません';
+  if (faceOccupancyPercent < 10) return '顔はかなり小さめ';
+  if (faceOccupancyPercent < 20) return '顔が確認できる程度';
+  if (faceOccupancyPercent < 35) return '顔を大きめに撮影';
+  if (faceOccupancyPercent < 60) return '顔アップの目安';
+  if (faceOccupancyPercent < 100) return 'かなり寄った顔アップ';
+  return '顔の一部が切れる可能性';
 }
 
 export function getPreviewFraming(occupancyPercent) {
@@ -203,6 +220,8 @@ function initCalculator() {
     verticalFov: document.querySelector('#vertical-fov-result'), frameWidth: document.querySelector('#frame-width-result'),
     frameHeight: document.querySelector('#frame-height-result'), fullBody: document.querySelector('#full-body-result'),
     fullBodyDetail: document.querySelector('#full-body-detail'), fitCard: document.querySelector('#fit-result-card'),
+    faceOccupancy: document.querySelector('#face-occupancy-result'), faceComposition: document.querySelector('#face-composition-result'),
+    maximumFaceFocal: document.querySelector('#maximum-face-focal-result'),
     minimumDistance: document.querySelector('#minimum-distance-result'), maximumFocal: document.querySelector('#maximum-focal-result'),
     requiredFocal: document.querySelector('#required-focal-result'), shorterLens: document.querySelector('#shorter-lens-result'),
     longerLens: document.querySelector('#longer-lens-result'), share: document.querySelector('#share-button'),
@@ -273,9 +292,10 @@ function initCalculator() {
 
   function showUnavailableResults() {
     [elements.equivalent, elements.horizontalFov, elements.verticalFov, elements.frameWidth, elements.frameHeight,
-      elements.occupancy, elements.minimumDistance, elements.maximumFocal, elements.requiredFocal,
+      elements.occupancy, elements.faceOccupancy, elements.maximumFaceFocal, elements.minimumDistance, elements.maximumFocal, elements.requiredFocal,
       elements.shorterLens, elements.longerLens].forEach((element) => { element.textContent = '—'; });
     elements.composition.textContent = '入力値を確認してください';
+    elements.faceComposition.textContent = '入力値を確認してください';
     elements.fullBody.textContent = '判定できません';
     elements.fullBodyDetail.textContent = '有効な値を入力してください';
     elements.frameLabel.textContent = '— × —';
@@ -304,7 +324,10 @@ function initCalculator() {
       elements.frameWidth.textContent = formatLength(result.frameWidthM);
       elements.frameHeight.textContent = formatLength(result.frameHeightM);
       elements.occupancy.replaceChildren(document.createTextNode(formatDisplayNumber(result.occupancyPercent, 1)), Object.assign(document.createElement('small'), { textContent: '%' }));
+      elements.faceOccupancy.replaceChildren(document.createTextNode(formatDisplayNumber(result.faceOccupancyPercent, 1)), Object.assign(document.createElement('small'), { textContent: '%' }));
       elements.composition.textContent = composition;
+      elements.faceComposition.textContent = `${getFaceCompositionLabel(result.faceOccupancyPercent)}（顔高 約${formatLength(result.faceHeightM)}で計算）`;
+      elements.maximumFaceFocal.textContent = `${formatDisplayNumber(result.maximumFocalMmForFace, 0)}mm`;
       elements.minimumDistance.textContent = formatLength(result.minimumDistanceM);
       elements.maximumFocal.textContent = `${formatDisplayNumber(result.maximumFocalMmForFullBody, 0)}mm`;
       elements.frameLabel.textContent = `${formatLength(result.frameWidthM)} × ${formatLength(result.frameHeightM)}`;

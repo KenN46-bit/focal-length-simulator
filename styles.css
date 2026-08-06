@@ -171,6 +171,8 @@ select { padding: 0 42px 0 14px; }
 .span-two { grid-column: span 2; }
 .span-two strong { display: flex; align-items: center; gap: 14px; font-size: clamp(1.8rem, 3.2vw, 2.8rem); }
 .span-two strong i { color: var(--accent); font-style: normal; font-size: 0.7em; font-weight: 400; }
+.face-result { border-top: 3px solid var(--accent); background: color-mix(in srgb, var(--accent) 10%, var(--surface)); }
+.face-result strong { color: var(--accent); }
 .fit-result.is-not-fit { background: var(--danger-soft); }
 .fit-result:not(.is-not-fit) { background: var(--success-soft); }
 .fit-result strong { color: var(--success); }
