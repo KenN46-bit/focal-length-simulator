@@ -28,6 +28,12 @@ export const DEFAULTS = Object.freeze({
 export const COMMERCIAL_FOCAL_LENGTHS = Object.freeze([24, 35, 50, 85, 100, 135, 200, 300, 400, 500, 600, 800]);
 const FULL_FRAME_DIAGONAL_MM = Math.hypot(36, 24);
 const RAD_TO_DEG = 180 / Math.PI;
+const PREVIEW_MAX_OCCUPANCY_PERCENT = 1200;
+const PREVIEW_PERSON_WIDTH_RATIO = 0.3;
+const PREVIEW_HEAD_CENTER_RATIO = 0.075;
+const PREVIEW_FACE_GUIDE_PERCENT = 38;
+const FACE_FRAMING_START_PERCENT = 100;
+const FACE_FRAMING_END_PERCENT = 140;
 
 function assertPositiveFinite(value, name) {
   if (!Number.isFinite(value) || value <= 0) {
@@ -122,6 +128,29 @@ export function getCompositionLabel(occupancyPercent) {
   if (occupancyPercent < 120) return 'ほぼ全身～一部が切れる可能性';
   if (occupancyPercent < 180) return '上半身中心';
   return '顔やバストアップ中心';
+}
+
+export function getPreviewFraming(occupancyPercent) {
+  assertPositiveFinite(occupancyPercent, '画面占有率');
+
+  const visualOccupancyPercent = Math.min(occupancyPercent, PREVIEW_MAX_OCCUPANCY_PERCENT);
+  const centeredTopPercent = (100 - visualOccupancyPercent) / 2;
+  const faceAnchoredTopPercent = PREVIEW_FACE_GUIDE_PERCENT
+    - visualOccupancyPercent * PREVIEW_HEAD_CENTER_RATIO;
+  const transitionProgress = Math.min(Math.max(
+    (visualOccupancyPercent - FACE_FRAMING_START_PERCENT)
+      / (FACE_FRAMING_END_PERCENT - FACE_FRAMING_START_PERCENT),
+    0
+  ), 1);
+  const easedProgress = transitionProgress * transitionProgress * (3 - 2 * transitionProgress);
+  const topPercent = centeredTopPercent
+    + (faceAnchoredTopPercent - centeredTopPercent) * easedProgress;
+
+  return {
+    visualOccupancyPercent,
+    personWidthPercent: visualOccupancyPercent * PREVIEW_PERSON_WIDTH_RATIO,
+    topPercent
+  };
 }
 
 export function formatDisplayNumber(value, maximumFractionDigits = 1) {
@@ -289,10 +318,11 @@ function initCalculator() {
       const aspectRatio = result.frameSensorWidthMm / result.frameSensorHeightMm;
       elements.cameraFrame.style.aspectRatio = `${result.frameSensorWidthMm} / ${result.frameSensorHeightMm}`;
       elements.cameraFrame.style.width = aspectRatio < 1 ? `${Math.max(48, Math.min(75, aspectRatio * 92))}%` : '100%';
-      const visualOccupancy = Math.min(Math.max(result.occupancyPercent, 1), 1200);
-      elements.previewPerson.style.height = `${visualOccupancy}%`;
-      elements.previewPerson.style.width = `calc(${visualOccupancy}% * 0.3)`;
-      elements.cameraFrame.setAttribute('aria-label', `被写体の画面占有率 ${formatDisplayNumber(result.occupancyPercent, 1)}パーセント。${composition}`);
+      const previewFraming = getPreviewFraming(result.occupancyPercent);
+      elements.previewPerson.style.height = `${previewFraming.visualOccupancyPercent}%`;
+      elements.previewPerson.style.width = `${previewFraming.personWidthPercent}%`;
+      elements.previewPerson.style.top = `${previewFraming.topPercent}%`;
+      elements.cameraFrame.setAttribute('aria-label', `被写体の画面占有率 ${formatDisplayNumber(result.occupancyPercent, 1)}パーセント。${composition}。高倍率時は顔を優先して表示します`);
 
       const requiredFocal = calculateRequiredFocalLength({ ...sensor, distanceM: input.distanceM, subjectHeightCm: input.subjectHeightCm, desiredOccupancyPercent: Number(elements.desiredOccupancy.value), orientation: input.orientation });
       const suggestions = getLensSuggestions(requiredFocal);

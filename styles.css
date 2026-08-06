@@ -134,9 +134,11 @@ select { padding: 0 42px 0 14px; }
 .center-line.vertical { width: 1px; top: 46%; bottom: 46%; left: 50%; }
 .frame-label { position: absolute; z-index: 5; right: 13px; bottom: 10px; color: rgba(255,255,255,0.7); font-variant-numeric: tabular-nums; font-size: 0.62rem; letter-spacing: 0.08em; }
 
-.person { position: absolute; z-index: 2; left: 50%; top: 50%; height: 68.75%; width: calc(68.75% * 0.3); min-width: 5px; transform: translate(-50%, -50%); transition: height 180ms ease, width 180ms ease; filter: drop-shadow(0 12px 12px rgba(0,0,0,0.22)); }
+.person { position: absolute; z-index: 2; left: 50%; top: 15.625%; height: 68.75%; width: 20.625%; min-width: 5px; transform: translateX(-50%); transition: height 180ms ease, width 180ms ease, top 180ms ease; filter: drop-shadow(0 12px 12px rgba(0,0,0,0.22)); }
 .person span { position: absolute; display: block; background: #d9d8d0; }
-.person-head { width: 28%; height: 15%; left: 36%; top: 0; border-radius: 48% 48% 43% 43%; }
+.person-head { width: 28%; height: 15%; left: 36%; top: 0; overflow: hidden; border-radius: 48% 48% 43% 43%; background: radial-gradient(ellipse at 50% 5%, #77736d 0 42%, transparent 43%), #d9d8d0; }
+.person-head::before { content: ""; position: absolute; width: 52%; height: 18%; left: 24%; top: 43%; background: radial-gradient(circle at 16% 50%, #3f403d 0 14%, transparent 16%), radial-gradient(circle at 84% 50%, #3f403d 0 14%, transparent 16%); }
+.person-head::after { content: ""; position: absolute; width: 26%; height: 10%; left: 37%; top: 68%; border-bottom: 1px solid #8b655c; border-radius: 50%; }
 .person-neck { width: 12%; height: 5%; left: 44%; top: 13%; }
 .person-body { width: 52%; height: 43%; left: 24%; top: 17%; clip-path: polygon(15% 0, 85% 0, 100% 100%, 0 100%); border-radius: 15% 15% 5% 5%; }
 .person-arm { width: 13%; height: 42%; top: 18%; border-radius: 999px; transform-origin: 50% 5%; }

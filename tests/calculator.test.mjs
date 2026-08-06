@@ -5,6 +5,7 @@ import {
   calculateRequiredFocalLength,
   calculateMinimumDistance,
   formatDisplayNumber,
+  getPreviewFraming,
   parseUrlState
 } from '../script.js';
 
@@ -73,6 +74,19 @@ test('NaNやInfinityを表示用文字列に変換しない', () => {
   assert.equal(formatDisplayNumber(Number.NaN), '—');
   assert.equal(formatDisplayNumber(Number.POSITIVE_INFINITY), '—');
   assert.doesNotMatch(formatDisplayNumber(123.45, 1), /NaN|Infinity/);
+});
+
+test('高い占有率では顔を画面内の一定位置に保つ', () => {
+  const fullBody = getPreviewFraming(68.75);
+  assert.ok(Math.abs(fullBody.topPercent - 15.625) < 1e-12);
+
+  const closeUp = getPreviewFraming(275);
+  const headCenterPercent = closeUp.topPercent + closeUp.visualOccupancyPercent * 0.075;
+  assert.ok(Math.abs(headCenterPercent - 38) < 1e-12);
+
+  const extreme = getPreviewFraming(2000);
+  assert.equal(extreme.visualOccupancyPercent, 1200);
+  assert.ok(Number.isFinite(extreme.topPercent));
 });
 
 test('不正なURLパラメータは安全な初期値へ戻す', () => {
