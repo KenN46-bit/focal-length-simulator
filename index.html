@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="カメラのセンサーサイズ、焦点距離、撮影距離から、ライブやイベント撮影で被写体がどの程度の大きさに写るかを無料で確認できるシミュレーター。">
+  <meta name="theme-color" content="#f4f1eb" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#111315" media="(prefers-color-scheme: dark)">
+  <title>ライブ撮影 焦点距離シミュレーター</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="./" aria-label="焦点距離シミュレーター ホーム">
+      <span class="brand-mark" aria-hidden="true"><span></span></span>
+      <span>STAGE / FRAME</span>
+    </a>
+    <p>ライブ・イベント撮影のための画角計算ツール</p>
+  </header>
+
+  <main>
+    <section class="hero" aria-labelledby="page-title">
+      <p class="eyebrow">FOCAL LENGTH PLANNER</p>
+      <h1 id="page-title">その席から、<br><span>どこまで寄れる？</span></h1>
+      <p class="hero-copy">センサー、レンズ、距離を入力すると、被写体の写る大きさをその場でシミュレーションします。</p>
+      <div class="hero-meta" aria-label="ツールの特徴">
+        <span>ブラウザ内で計算</span>
+        <span>登録不要</span>
+        <span>URLで共有</span>
+      </div>
+    </section>
+
+    <div class="app-shell">
+      <section class="control-panel card" aria-labelledby="conditions-title">
+        <div class="section-heading">
+          <div>
+            <p class="step-label">01 / CONDITIONS</p>
+            <h2 id="conditions-title">撮影条件</h2>
+          </div>
+          <button class="text-button" id="reset-button" type="button">初期値に戻す</button>
+        </div>
+
+        <form id="calculator-form" novalidate>
+          <div class="field-group">
+            <label for="sensor-select">センサーサイズ</label>
+            <select id="sensor-select" name="camera" aria-describedby="sensor-help sensor-error">
+              <option value="fullframe">フルサイズ（36.0 × 24.0mm）</option>
+              <option value="canon-apsc">Canon APS-C（22.3 × 14.9mm）</option>
+              <option value="apsc">Sony／Nikon／Fujifilm APS-C（23.5 × 15.6mm）</option>
+              <option value="mft">マイクロフォーサーズ（17.3 × 13.0mm）</option>
+              <option value="one-inch">1インチ（13.2 × 8.8mm）</option>
+              <option value="custom">カスタム</option>
+            </select>
+            <p class="field-help" id="sensor-help">実際の機種に近いフォーマットを選択</p>
+            <p class="field-error" id="sensor-error" role="alert"></p>
+          </div>
+
+          <div class="custom-sensor" id="custom-sensor-fields" hidden>
+            <div class="field-group compact-field">
+              <label for="sensor-width">センサー横幅</label>
+              <div class="unit-input"><input id="sensor-width" type="number" min="1" max="100" step="0.1" inputmode="decimal" value="36"><span>mm</span></div>
+              <p class="field-error" id="sensor-width-error" role="alert"></p>
+            </div>
+            <div class="field-group compact-field">
+              <label for="sensor-height">センサー縦幅</label>
+              <div class="unit-input"><input id="sensor-height" type="number" min="1" max="100" step="0.1" inputmode="decimal" value="24"><span>mm</span></div>
+              <p class="field-error" id="sensor-height-error" role="alert"></p>
+            </div>
+          </div>
+
+          <fieldset class="field-group orientation-field">
+            <legend>カメラの向き</legend>
+            <div class="segmented-control">
+              <label><input type="radio" name="orientation" value="landscape" checked><span><i class="orientation-icon landscape-icon" aria-hidden="true"></i>横位置</span></label>
+              <label><input type="radio" name="orientation" value="portrait"><span><i class="orientation-icon portrait-icon" aria-hidden="true"></i>縦位置</span></label>
+            </div>
+          </fieldset>
+
+          <div class="field-group focal-field">
+            <div class="label-row">
+              <label for="focal-input">焦点距離</label>
+              <div class="unit-input prominent-input"><input id="focal-input" name="focal" type="number" min="10" max="1200" step="1" inputmode="decimal" value="200"><span>mm</span></div>
+            </div>
+            <input class="range-input" id="focal-range" type="range" min="10" max="1200" step="1" value="200" aria-label="焦点距離スライダー">
+            <div class="range-scale" aria-hidden="true"><span>10</span><span>1200mm</span></div>
+            <div class="preset-buttons" aria-label="代表的な焦点距離">
+              <button type="button" data-focal="24">24</button>
+              <button type="button" data-focal="35">35</button>
+              <button type="button" data-focal="50">50</button>
+              <button type="button" data-focal="85">85</button>
+              <button type="button" data-focal="135">135</button>
+              <button type="button" data-focal="200">200</button>
+              <button type="button" data-focal="300">300</button>
+              <button type="button" data-focal="400">400</button>
+              <button type="button" data-focal="500">500</button>
+              <button type="button" data-focal="600">600</button>
+            </div>
+            <p class="field-error" id="focal-error" role="alert"></p>
+          </div>
+
+          <div class="two-column-fields">
+            <div class="field-group">
+              <label for="distance-input">被写体までの距離</label>
+              <div class="unit-input"><input id="distance-input" name="distance" type="number" min="0.5" max="500" step="0.1" inputmode="decimal" value="20"><span>m</span></div>
+              <p class="field-error" id="distance-error" role="alert"></p>
+            </div>
+            <div class="field-group">
+              <label for="subject-height-input">被写体の身長</label>
+              <div class="unit-input"><input id="subject-height-input" name="height" type="number" min="50" max="250" step="1" inputmode="decimal" value="165"><span>cm</span></div>
+              <p class="field-error" id="subject-height-error" role="alert"></p>
+            </div>
+          </div>
+        </form>
+      </section>
+
+      <section class="preview-panel card dark-card" aria-labelledby="preview-title">
+        <div class="section-heading light-heading">
+          <div>
+            <p class="step-label">02 / LIVE PREVIEW</p>
+            <h2 id="preview-title">フレーミング</h2>
+          </div>
+          <span class="status-dot"><i aria-hidden="true"></i>LIVE</span>
+        </div>
+
+        <div class="preview-stage">
+          <div class="camera-frame" id="camera-frame" aria-label="被写体がフレーム内に写る大きさのプレビュー">
+            <span class="corner top-left" aria-hidden="true"></span>
+            <span class="corner top-right" aria-hidden="true"></span>
+            <span class="corner bottom-left" aria-hidden="true"></span>
+            <span class="corner bottom-right" aria-hidden="true"></span>
+            <span class="center-line horizontal" aria-hidden="true"></span>
+            <span class="center-line vertical" aria-hidden="true"></span>
+            <div class="person" id="preview-person" aria-hidden="true">
+              <span class="person-head"></span>
+              <span class="person-neck"></span>
+              <span class="person-body"></span>
+              <span class="person-arm left"></span>
+              <span class="person-arm right"></span>
+              <span class="person-leg left"></span>
+              <span class="person-leg right"></span>
+            </div>
+            <span class="frame-label" id="frame-label">3.60m × 2.40m</span>
+          </div>
+        </div>
+
+        <div class="occupancy-readout">
+          <div>
+            <span>画面占有率</span>
+            <strong id="occupancy-value">68.8<small>%</small></strong>
+          </div>
+          <p id="composition-value">膝上程度</p>
+        </div>
+        <p class="preview-note">人物の高さを基準にした簡易表示です。構図を厳密に判定するものではありません。</p>
+      </section>
+    </div>
+
+    <section class="results-section" aria-labelledby="results-title">
+      <div class="section-heading results-heading">
+        <div>
+          <p class="step-label">03 / RESULTS</p>
+          <h2 id="results-title">計算結果</h2>
+        </div>
+        <button class="share-button" id="share-button" type="button"><span aria-hidden="true">↗</span> 条件を共有</button>
+      </div>
+      <p class="share-message" id="share-message" role="status" aria-live="polite"></p>
+
+      <div class="result-grid" id="result-live-region" aria-live="polite" aria-atomic="true">
+        <article class="result-card featured-result">
+          <span class="result-index">01</span>
+          <p>35mm判換算</p>
+          <strong id="equivalent-result">200mm</strong>
+          <small>対角線基準</small>
+        </article>
+        <article class="result-card">
+          <span class="result-index">02</span>
+          <p>水平画角</p>
+          <strong id="horizontal-fov-result">10.3°</strong>
+        </article>
+        <article class="result-card">
+          <span class="result-index">03</span>
+          <p>垂直画角</p>
+          <strong id="vertical-fov-result">6.9°</strong>
+        </article>
+        <article class="result-card span-two">
+          <span class="result-index">04</span>
+          <p>撮影範囲</p>
+          <strong><span id="frame-width-result">3.60m</span><i>×</i><span id="frame-height-result">2.40m</span></strong>
+          <small>横幅 × 縦幅</small>
+        </article>
+        <article class="result-card fit-result" id="fit-result-card">
+          <span class="result-index">05</span>
+          <p>全身が入るか</p>
+          <strong id="full-body-result">全身が入ります</strong>
+          <small id="full-body-detail">上下に約 75cm の余裕</small>
+        </article>
+        <article class="result-card">
+          <span class="result-index">06</span>
+          <p>全身に必要な最短距離</p>
+          <strong id="minimum-distance-result">13.75m</strong>
+          <small>現在の焦点距離の場合</small>
+        </article>
+        <article class="result-card">
+          <span class="result-index">07</span>
+          <p>全身に使える最大焦点距離</p>
+          <strong id="maximum-focal-result">291mm</strong>
+          <small>現在の撮影距離の場合</small>
+        </article>
+      </div>
+    </section>
+
+    <section class="reverse-section" aria-labelledby="reverse-title">
+      <div class="reverse-copy">
+        <p class="step-label">REVERSE CALCULATOR</p>
+        <h2 id="reverse-title">欲しい画角から、<br>レンズを逆算。</h2>
+        <p>上のセンサーサイズ・距離・身長を使って、希望の画面占有率になる焦点距離を求めます。</p>
+      </div>
+      <div class="reverse-calculator card">
+        <div class="reverse-input-block">
+          <label for="desired-occupancy-input">希望する画面占有率</label>
+          <div class="unit-input jumbo-input"><input id="desired-occupancy-input" type="number" min="1" max="1000" step="1" inputmode="decimal" value="70"><span>%</span></div>
+          <input class="range-input" id="desired-occupancy-range" type="range" min="10" max="250" step="1" value="70" aria-label="希望する画面占有率スライダー">
+          <div class="range-scale" aria-hidden="true"><span>引き</span><span>アップ</span></div>
+          <p class="field-error" id="desired-occupancy-error" role="alert"></p>
+        </div>
+        <div class="reverse-result" aria-live="polite">
+          <span>必要な焦点距離</span>
+          <strong id="required-focal-result">204<small>mm</small></strong>
+          <div class="lens-suggestions">
+            <div><span>短めの候補</span><b id="shorter-lens-result">200mm</b></div>
+            <div><span>長めの候補</span><b id="longer-lens-result">300mm</b></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="guide-section" aria-labelledby="guide-title">
+      <div class="guide-column">
+        <p class="step-label">HOW TO USE</p>
+        <h2 id="guide-title">かんたんな使い方</h2>
+        <ol>
+          <li><span>1</span><div><strong>機材を選ぶ</strong><p>カメラのセンサーと焦点距離を入力します。</p></div></li>
+          <li><span>2</span><div><strong>撮影位置を見積もる</strong><p>座席や撮影エリアから被写体までの距離を入力します。</p></div></li>
+          <li><span>3</span><div><strong>プレビューで確認</strong><p>人物の大きさと全身が入る条件を確認し、必要なレンズを検討します。</p></div></li>
+        </ol>
+      </div>
+      <aside class="notes-card" aria-labelledby="notes-title">
+        <h2 id="notes-title">計算上の注意事項</h2>
+        <ul>
+          <li>計算結果はピンホールモデルに基づく理論上の目安です。</li>
+          <li>レンズのフォーカスブリージングは考慮していません。</li>
+          <li>実際の撮影位置、ステージの高さ、被写体の姿勢で結果は変わります。</li>
+          <li>メーカーや機種により実際のセンサー寸法がわずかに異なります。</li>
+          <li>撮影可否や機材使用のルールは、各イベントの規定を確認してください。</li>
+        </ul>
+      </aside>
+    </section>
+  </main>
+
+  <footer>
+    <div class="brand"><span class="brand-mark" aria-hidden="true"><span></span></span><span>STAGE / FRAME</span></div>
+    <p>ライブ撮影の機材選びを、もう少し確かに。</p>
+  </footer>
+
+  <script type="module" src="script.js"></script>
+</body>
+</html>
