@@ -339,6 +339,28 @@ function initCalculator() {
     return url;
   }
 
+  async function writeClipboardText(value) {
+    if (navigator.clipboard?.writeText) {
+      try {
+        await navigator.clipboard.writeText(value);
+        return true;
+      } catch {
+        // Permission policies can block the modern API even on HTTPS.
+      }
+    }
+
+    const textarea = document.createElement('textarea');
+    textarea.value = value;
+    textarea.setAttribute('readonly', '');
+    textarea.style.position = 'fixed';
+    textarea.style.opacity = '0';
+    document.body.append(textarea);
+    textarea.select();
+    const copied = document.execCommand('copy');
+    textarea.remove();
+    return copied;
+  }
+
   async function copyShareUrl() {
     if (!validateAll()) {
       elements.shareMessage.textContent = '入力エラーを修正してから共有してください。';
@@ -347,18 +369,8 @@ function initCalculator() {
     const url = buildShareUrl();
     window.history.replaceState(null, '', url);
     try {
-      if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(url.href);
-      else {
-        const textarea = document.createElement('textarea');
-        textarea.value = url.href;
-        textarea.style.position = 'fixed';
-        textarea.style.opacity = '0';
-        document.body.append(textarea);
-        textarea.select();
-        const copied = document.execCommand('copy');
-        textarea.remove();
-        if (!copied) throw new Error('copy failed');
-      }
+      const copied = await writeClipboardText(url.href);
+      if (!copied) throw new Error('copy failed');
       elements.shareMessage.textContent = '共有URLをクリップボードにコピーしました。';
     } catch {
       elements.shareMessage.textContent = 'コピーできませんでした。アドレスバーのURLをコピーしてください。';
