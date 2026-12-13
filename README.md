@@ -1,6 +1,13 @@
 # ライブ撮影 焦点距離シミュレーター
 
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE) [![Demo](https://img.shields.io/badge/demo-pages.dev-orange.svg)](https://focal-length-simulator.pages.dev/)
+
 ライブ、アイドル、舞台、スポーツ、イベント撮影の前に、センサーサイズ・焦点距離・撮影距離から被写体の写る大きさを見積もる静的Webツールです。計算はすべてブラウザ内で行い、入力値を外部へ送信しません。
+
+## 公開URL
+
+- サイト: https://focal-length-simulator.pages.dev/
+- GitHub: https://github.com/KenN46-bit/focal-length-simulator
 
 ## 主な機能
 
@@ -147,3 +154,17 @@ requiredFocal   = desiredOccupancy ÷ 100 × distance × sensorHeight ÷ subject
 - テレコンバーター、クロップ撮影、デジタルズームへの対応
 - 座席表上での距離入力やステージ高低差の計算
 - 設定プリセットの端末内保存と画像／PDFへの書き出し
+
+## フィードバック・コントリビュート
+
+不具合の報告、計算結果の誤り、機能の要望は [Issues](https://github.com/KenN46-bit/focal-length-simulator/issues) からお気軽にどうぞ。Pull Request も歓迎します。
+
+1. リポジトリを fork し、作業用ブランチを作成します。
+2. 変更後に `npm test` を実行し、すべてのテストが通ることを確認します。
+3. 変更内容と理由を書いて Pull Request を送ってください。
+
+外部パッケージを追加しない、ビルド不要の静的サイトという方針を保つ変更を優先します。
+
+## ライセンス
+
+[MIT License](LICENSE) で公開しています。

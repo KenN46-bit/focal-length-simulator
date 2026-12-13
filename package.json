@@ -2,6 +2,16 @@
   "name": "live-event-focal-length-simulator",
   "version": "1.0.0",
   "private": true,
+  "license": "MIT",
+  "author": "KenN46-bit",
+  "homepage": "https://focal-length-simulator.pages.dev/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/KenN46-bit/focal-length-simulator.git"
+  },
+  "bugs": {
+    "url": "https://github.com/KenN46-bit/focal-length-simulator/issues"
+  },
   "type": "module",
   "scripts": {
     "test": "node --test"
